@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#faf6f0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Che mangio stasera?</title>
+  <style>
+    :root {
+      --bg: #faf6f0;
+      --paper: #ffffff;
+      --paper-2: #f3ece1;
+      --ink: #241e1a;
+      --muted: #6f6259;
+      --terracotta: #c2410c;
+      --terracotta-soft: #ffedd5;
+      --sage: #2f6f4e;
+      --sage-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --line: rgba(36, 30, 26, 0.12);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 18px 16px 116px;
+      max-width: 740px;
+      margin-inline: auto;
+    }
+    button, input, select, textarea { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 18px;
+    }
+    .kicker {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--terracotta);
+    }
+    h1 { font-size: 1.7rem; margin: 2px 0 0; font-weight: 700; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 0.88rem; margin-top: 4px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    button {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-terra { background: var(--terracotta); color: #fff; border-color: var(--terracotta); }
+    .btn-sage { background: var(--sage); color: #fff; border-color: var(--sage); }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+    .paths { display: grid; gap: 16px; }
+    .path-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(36, 30, 26, 0.05);
+    }
+    .path-art { width: 104px; height: 104px; border-radius: 20px; overflow: hidden; flex-shrink: 0; border: 1px solid var(--line); }
+    .path-title { font-size: 1.35rem; font-weight: 700; margin: 0 0 6px; }
+    .path-desc { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--muted); font-size: 0.9rem; line-height: 1.4; }
+    .search-box { width: 100%; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 16px; padding: 13px 16px; font-size: 0.96rem; margin-bottom: 12px; }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { white-space: nowrap; background: var(--paper-2); color: var(--muted); border: 1px solid var(--line); padding: 7px 14px; font-size: 0.84rem; }
+    .chip.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .ing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    @media (min-width: 560px) { .ing-grid { grid-template-columns: repeat(4, 1fr); } }
+    .ing-card { background: var(--paper); border: 1.5px solid var(--line); border-radius: 18px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 7px; cursor: pointer; text-align: center; }
+    .ing-card.selected { border-color: var(--terracotta); background: var(--terracotta-soft); }
+    .ing-name { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.83rem; font-weight: 700; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin: 22px 0 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .section-title { font-size: 1.2rem; margin: 0; font-weight: 700; }
+    .recipe-list { display: grid; gap: 12px; }
+    .recipe-card { background: var(--paper); border: 1px solid var(--line); border-left: 5px solid var(--terracotta); border-radius: 18px; padding: 15px 16px; cursor: pointer; }
+    .recipe-card.mode-veloce { border-left-color: var(--sage); }
+    .recipe-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
+    .recipe-title { font-size: 1.12rem; font-weight: 700; }
+    .badge { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.74rem; font-weight: 700; padding: 4px 9px; border-radius: 999px; white-space: nowrap; background: var(--paper-2); color: var(--ink); }
+    .badge-ok { background: var(--sage-soft); color: var(--sage); }
+    .badge-warn { background: var(--amber-soft); color: var(--amber); }
+    .recipe-meta { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--muted); font-size: 0.85rem; line-height: 1.4; }
+    .dock { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); width: calc(100% - 32px); max-width: 708px; background: var(--ink); color: var(--bg); border-radius: 999px; padding: 10px 14px 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 12px 30px rgba(36, 30, 26, 0.25); z-index: 40; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .dock button { background: var(--terracotta); color: #fff; border: none; padding: 8px 14px; }
+    .backdrop { position: fixed; inset: 0; background: rgba(36, 30, 26, 0.55); display: none; align-items: flex-end; justify-content: center; z-index: 50; }
+    .backdrop.open { display: flex; }
+    .sheet { width: 100%; max-width: 740px; max-height: 90vh; overflow-y: auto; background: var(--bg); border-top-left-radius: 26px; border-top-right-radius: 26px; padding: 22px 18px 36px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0; }
+    .info-box { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
+    .info-label { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .info-val { font-size: 0.96rem; font-weight: 700; margin-top: 4px; }
+    .pill-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 7px; }
+    .pill { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.82rem; padding: 5px 11px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); }
+    .pill-have { background: var(--sage-soft); border-color: var(--sage); color: var(--sage); font-weight: 600; }
+    ol.steps { padding-left: 20px; margin: 8px 0 0; line-height: 1.55; font-size: 0.98rem; }
+    ol.steps li { margin-bottom: 9px; }
+    .field { margin-bottom: 12px; }
+    label.fl { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 4px; }
+    input.fi, select.fi, textarea.fi { width: 100%; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 0.94rem; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="kicker" id="app-kicker">Quaderno di cucina</div>
+      <h1 id="app-title">Che mangio stasera?</h1>
+      <div class="sub" id="app-sub">Scegli il ritmo della serata</div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button id="btn-back" class="hidden" onclick="goHome()">← Home</button>
+      <button id="btn-add" class="btn-terra" onclick="openAddRecipe()">+ Ricetta</button>
+    </div>
+  </header>
+  <main id="view-home">
+    <div class="paths">
+      <div class="path-card" onclick="openMode('strutturato')">
+        <div class="path-art">
+          <svg viewBox="0 0 104 104" width="104" height="104" xmlns="http://www.w3.org/2000/svg">
+            <rect width="104" height="104" fill="#ffedd5"/>
+            <ellipse cx="52" cy="76" rx="34" ry="8" fill="#fed7aa"/>
+            <rect x="20" y="42" width="64" height="30" rx="12" fill="#c2410c"/>
+            <rect x="12" y="49" width="8" height="7" rx="3" fill="#9a3412"/>
+            <rect x="84" y="49" width="8" height="7" rx="3" fill="#9a3412"/>
+            <path d="M36 30 q-4-8 3-14 M52 28 q-4-8 3-14 M68 30 q-4-8 3-14" stroke="#c2410c" stroke-width="3" stroke-linecap="round" fill="none"/>
+          </svg>
+        </div>
+        <div>
+          <div class="kicker">Forno e pentole</div>
+          <h2 class="path-title">Pasto strutturato</h2>
+          <div class="path-desc">Ricette più ricche con tempi, gradi del forno, attrezzatura completa e passaggi chiari.</div>
+        </div>
+      </div>
+      <div class="path-card" onclick="openMode('veloce')">
+        <div class="path-art">
+          <svg viewBox="0 0 104 104" width="104" height="104" xmlns="http://www.w3.org/2000/svg">
+            <rect width="104" height="104" fill="#dcfce7"/>
+            <circle cx="48" cy="56" r="27" fill="#2f6f4e"/>
+            <circle cx="48" cy="56" r="20" fill="#faf6f0"/>
+            <rect x="72" y="51" width="24" height="9" rx="4.5" fill="#14532d" transform="rotate(-14 72 51)"/>
+            <circle cx="42" cy="53" r="5" fill="#c2410c"/>
+            <circle cx="54" cy="60" r="4.5" fill="#2f6f4e"/>
+            <circle cx="53" cy="48" r="3.5" fill="#f59e0b"/>
+          </svg>
+        </div>
+        <div>
+          <div class="kicker" style="color:var(--sage);">10–15 minuti</div>
+          <h2 class="path-title">Pasto veloce</h2>
+          <div class="path-desc">Poche stoviglie, fuoco rapido e combinazioni immediate con gli ingredienti che hai già.</div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <section id="view-picker" class="hidden">
+    <input id="ing-search" class="search-box" placeholder="Scrivi o cerca un ingrediente (es. pollo, uova, pasta...)" oninput="renderIngredients()" />
+    <div class="chips" id="cat-chips"></div>
+    <div class="ing-grid" id="ing-grid"></div>
+    <div class="section-head" id="results-anchor">
+      <h2 class="section-title" id="results-title">Ricette consigliate</h2>
+      <button class="btn-ghost" onclick="clearSelection()">Svuota selezione</button>
+    </div>
+    <div class="recipe-list" id="recipe-list"></div>
+  </section>
+  <div class="dock hidden" id="dock">
+    <span id="dock-text">0 ingredienti selezionati</span>
+    <button onclick="scrollToResults()">Vedi ricette</button>
+  </div>
+  <div class="backdrop" id="detail-backdrop" onclick="closeOnBackdrop(event, 'detail-backdrop')">
+    <div class="sheet">
+      <div class="row-between">
+        <h2 style="margin:0; font-size:1.35rem;" id="d-title"></h2>
+        <button class="btn-ghost" onclick="closeSheet('detail-backdrop')">Chiudi</button>
+      </div>
+      <div class="sub" id="d-sub"></div>
+      <div class="info-grid">
+        <div class="info-box"><div class="info-label">Tempo totale</div><div class="info-val" id="d-time"></div></div>
+        <div class="info-box"><div class="info-label">Forno / Fuoco</div><div class="info-val" id="d-temp"></div></div>
+      </div>
+      <div style="margin-bottom:14px;"><div class="info-label">Oggetti per cucinare</div><div class="pill-list" id="d-tools"></div></div>
+      <div style="margin-bottom:14px;"><div class="info-label">Ingredienti</div><div class="pill-list" id="d-ings"></div></div>
+      <div><div class="info-label">Preparazione</div><ol class="steps" id="d-steps"></ol></div>
+    </div>
+  </div>
+  <div class="backdrop" id="add-backdrop" onclick="closeOnBackdrop(event, 'add-backdrop')">
+    <div class="sheet">
+      <div class="row-between" style="margin-bottom:12px;">
+        <h2 style="margin:0; font-size:1.25rem;">Nuova ricetta</h2>
+        <button class="btn-ghost" onclick="closeSheet('add-backdrop')">Annulla</button>
+      </div>
+      <div class="field"><label class="fl">Nome piatto</label><input class="fi" id="r-name" placeholder="Es. Pollo al limone" /></div>
+      <div class="field"><label class="fl">Tipo di pasto</label><select class="fi" id="r-mode"><option value="veloce">Pasto veloce</option><option value="strutturato">Pasto strutturato</option></select></div>
+      <div class="field"><label class="fl">Tempo</label><input class="fi" id="r-time" placeholder="20 min" /></div>
+      <div class="field"><label class="fl">Forno / Fuoco</label><input class="fi" id="r-temp" placeholder="Fiamma media" /></div>
+      <div class="field"><label class="fl">Oggetti (separati da virgola)</label><input class="fi" id="r-tools" placeholder="Padella, coltello, tagliere" /></div>
+      <div class="field"><label class="fl">Ingredienti (separati da virgola)</label><input class="fi" id="r-ings" placeholder="pollo, limone, riso" /></div>
+      <div class="field"><label class="fl">Passaggi (uno per riga)</label><textarea class="fi" id="r-steps" rows="4" placeholder="Taglia il pollo..."></textarea></div>
+      <button class="btn-sage" style="width:100%; border-radius:14px; padding:12px;" onclick="saveCustomRecipe()">Salva nel quaderno</button>
+    </div>
+  </div>
+  <script>
+    const STORAGE_KEY = 'che_mangio_v2_custom';
+    const INGREDIENTS = [
+      { id: 'pollo', name: 'Pollo', cat: 'Proteine', bg: '#ffedd5', stroke: '#c2410c', glyph: '🍗' },
+      { id: 'uova', name: 'Uova', cat: 'Proteine', bg: '#fef3c7', stroke: '#b45309', glyph: '🥚' },
+      { id: 'tonno', name: 'Tonno', cat: 'Proteine', bg: '#e0f2fe', stroke: '#0369a1', glyph: '🐟' },
+      { id: 'salmone', name: 'Salmone', cat: 'Proteine', bg: '#ffe4e6', stroke: '#be123c', glyph: '🍣' },
+      { id: 'pasta', name: 'Pasta', cat: 'Carboidrati', bg: '#fef9c3', stroke: '#a16207', glyph: '🍝' },
+      { id: 'riso', name: 'Riso', cat: 'Carboidrati', bg: '#f1f5f9', stroke: '#475569', glyph: '🍚' },
+      { id: 'patate', name: 'Patate', cat: 'Carboidrati', bg: '#ffedd5', stroke: '#9a3412', glyph: '🥔' },
+      { id: 'piadina', name: 'Piadina', cat: 'Carboidrati', bg: '#fef3c7', stroke: '#92400e', glyph: '🌯' },
+      { id: 'pane', name: 'Pane', cat: 'Carboidrati', bg: '#fde68a', stroke: '#78350f', glyph: '🍞' },
+      { id: 'zucchine', name: 'Zucchine', cat: 'Verdure', bg: '#dcfce7', stroke: '#2f6f4e', glyph: '🥒' },
+      { id: 'pomodorini', name: 'Pomodorini', cat: 'Verdure', bg: '#fee2e2', stroke: '#b91c1c', glyph: '🍅' },
+      { id: 'insalata', name: 'Insalata', cat: 'Verdure', bg: '#dcfce7', stroke: '#15803d', glyph: '🥬' },
+      { id: 'formaggio', name: 'Formaggio', cat: 'Dispensa', bg: '#fef08a', stroke: '#a16207', glyph: '🧀' },
+      { id: 'legumi', name: 'Legumi', cat: 'Dispensa', bg: '#f3ece1', stroke: '#78350f', glyph: '🫘' }
+    ];
+    const DEFAULT_RECIPES = [
+      { id:'r1', name:'Pasta al tonno e pomodorini', mode:'veloce', time:'12 min', temp:'Fiamma alta poi media', tools:['Pentola','Scolapasta','Padella','Mestolo'], ingredients:['pasta','tonno','pomodorini'], steps:['Bolla l’acqua salata e cuoci la pasta.','Salta i pomodorini 4 min in padella con olio.','Unisci il tonno 1 min, poi scola la pasta e mescola.'] },
+      { id:'r2', name:'Frittata svuota-frigo', mode:'veloce', time:'12 min', temp:'Fiamma medio-bassa', tools:['Padella antiaderente','Ciotola','Forchetta','Spatola','Coperchio'], ingredients:['uova','zucchine','formaggio'], steps:['Rosola le zucchine a rondelle 4 min.','Sbatti le uova con sale e formaggio, poi versale in padella.','Copri 5 min, gira e completa 2 min.'] },
+      { id:'r3', name:'Piadina wrap pollo e insalata', mode:'veloce', time:'10 min', temp:'Fiamma media', tools:['Piastra o padella','Coltello','Tagliere'], ingredients:['piadina','pollo','insalata','pomodorini'], steps:['Cuoci il pollo a straccetti 5–6 min.','Scalda la piadina 1 min per lato.','Farcisci con insalata, pomodorini e pollo, poi chiudi.'] },
+      { id:'r4', name:'Uova strapazzate e pane tostato', mode:'veloce', time:'8 min', temp:'Fiamma bassa', tools:['Padella antiaderente','Spatola','Tostapane'], ingredients:['uova','pane','formaggio'], steps:['Tosta il pane.','Cuoci le uova mescolando a fiamma bassa con il formaggio.','Servi subito sul pane caldo.'] },
+      { id:'r5', name:'Salmone e patate al forno', mode:'strutturato', time:'35 min', temp:'Forno 200 °C ventilato', tools:['Teglia','Carta forno','Coltello','Tagliere'], ingredients:['salmone','patate','pomodorini'], steps:['Inforna le patate a cubetti con olio e sale per 15 min.','Aggiungi salmone e pomodorini.','Cuoci altri 12–15 min.'] },
+      { id:'r6', name:'Riso, pollo e zucchine in padella', mode:'strutturato', time:'25 min', temp:'Fiamma alta e media', tools:['Pentolino','Padella ampia','Tagliere','Coltello'], ingredients:['riso','pollo','zucchine'], steps:['Lessa il riso e scolalo.','Rosola pollo 6 min e zucchine 6 min in padella.','Unisci il riso e salta 2 min.'] },
+      { id:'r7', name:'Pollo al forno con patate e zucchine', mode:'strutturato', time:'40 min', temp:'Forno 190 °C statico', tools:['Teglia','Ciotola','Coltello','Tagliere'], ingredients:['pollo','patate','zucchine'], steps:['Condisci tutto con olio, sale e spezie.','Disponi in teglia su un solo strato.','Cuoci 30–35 min girando a metà.'] },
+      { id:'r8', name:'Zuppa di legumi con crostini', mode:'strutturato', time:'25 min', temp:'Fiamma medio-bassa', tools:['Pentola','Mestolo','Padella piccola'], ingredients:['legumi','pane','pomodorini'], steps:['Appassisci i pomodorini con olio.','Unisci legumi e acqua/brodo e sobbolli 15 min.','Tosta i cubetti di pane e servili sopra.'] }
+    ];
+    let customRecipes = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let currentMode = null, activeCat = 'Tutti', selected = new Set();
+    const allRecipes = () => [...customRecipes, ...DEFAULT_RECIPES];
+    function makeIconSvg(ing) {
+      return `<svg viewBox="0 0 48 48" width="46" height="46"><circle cx="24" cy="24" r="21" fill="${ing.bg}" stroke="${ing.stroke}" stroke-width="1.5"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-size="22">${ing.glyph}</text></svg>`;
+    }
+    function openMode(mode) {
+      currentMode = mode; selected.clear(); activeCat = 'Tutti';
+      document.getElementById('ing-search').value = '';
+      document.getElementById('view-home').classList.add('hidden');
+      document.getElementById('view-picker').classList.remove('hidden');
+      document.getElementById('btn-back').classList.remove('hidden');
+      document.getElementById('app-kicker').textContent = mode === 'strutturato' ? 'Forno e pentole' : '10–15 minuti';
+      document.getElementById('app-title').textContent = mode === 'strutturato' ? 'Pasto strutturato' : 'Pasto veloce';
+      document.getElementById('app-sub').textContent = 'Tocca uno o più ingredienti per abbinare le ricette';
+      renderCategories(); renderIngredients(); renderRecipes(); updateDock();
+    }
+    function goHome() {
+      currentMode = null;
+      document.getElementById('view-picker').classList.add('hidden');
+      document.getElementById('view-home').classList.remove('hidden');
+      document.getElementById('btn-back').classList.add('hidden');
+      document.getElementById('dock').classList.add('hidden');
+      document.getElementById('app-kicker').textContent = 'Quaderno di cucina';
+      document.getElementById('app-title').textContent = 'Che mangio stasera?';
+      document.getElementById('app-sub').textContent = 'Scegli il ritmo della serata';
+    }
+    function renderCategories() {
+      const cats = ['Tutti','Proteine','Carboidrati','Verdure','Dispensa'];
+      document.getElementById('cat-chips').innerHTML = cats.map(c => `<button class="chip ${c===activeCat?'active':''}" onclick="setCat('${c}')">${c}</button>`).join('');
+    }
+    function setCat(c) { activeCat = c; renderCategories(); renderIngredients(); }
+    function renderIngredients() {
+      const q = document.getElementById('ing-search').value.trim().toLowerCase();
+      const items = INGREDIENTS.filter(i => (activeCat==='Tutti' || i.cat===activeCat) && (!q || i.name.toLowerCase().includes(q)));
+      document.getElementById('ing-grid').innerHTML = items.map(i => `<div class="ing-card ${selected.has(i.id)?'selected':''}" onclick="toggleIng('${i.id}')">${makeIconSvg(i)}<div class="ing-name">${i.name}</div></div>`).join('');
+    }
+    function toggleIng(id) {
+      selected.has(id) ? selected.delete(id) : selected.add(id);
+      renderIngredients(); renderRecipes(); updateDock();
+    }
+    function clearSelection() {
+      selected.clear(); document.getElementById('ing-search').value = '';
+      renderIngredients(); renderRecipes(); updateDock();
+    }
+    function updateDock() {
+      const dock = document.getElementById('dock');
+      if (!currentMode || !selected.size) return dock.classList.add('hidden');
+      dock.classList.remove('hidden');
+      document.getElementById('dock-text').textContent = `${selected.size} ${selected.size===1?'ingrediente selezionato':'ingredienti selezionati'}`;
+    }
+    function scrollToResults() { document.getElementById('results-anchor').scrollIntoView({ behavior: 'smooth' }); }
+    function renderRecipes() {
+      const pool = allRecipes().filter(r => r.mode === currentMode);
+      const sel = [...selected];
+      const scored = pool.map(r => ({ recipe:r, matches:sel.filter(s=>r.ingredients.includes(s)).length, missing:r.ingredients.filter(i=>!selected.has(i)).length }));
+      const list = sel.length ? scored.filter(x=>x.matches>0).sort((a,b)=>b.matches-a.matches||a.missing-b.missing) : scored;
+      document.getElementById('results-title').textContent = sel.length ? `Ricette abbinate (${list.length})` : `Tutte le ricette (${list.length})`;
+      document.getElementById('recipe-list').innerHTML = list.length ? list.map(({recipe:r,matches,missing}) => {
+        let badge = `<span class="badge">${r.time}</span>`;
+        if (sel.length) badge = missing===0 ? `<span class="badge badge-ok">Hai tutto · ${r.time}</span>` : `<span class="badge badge-warn">${matches} ok · manca ${missing}</span>`;
+        return `<div class="recipe-card mode-${r.mode}" onclick="openDetail('${r.id}')"><div class="recipe-top"><div class="recipe-title">${esc(r.name)}</div>${badge}</div><div class="recipe-meta">${esc(r.temp)} · ${r.tools.length} oggetti · ${r.ingredients.join(', ')}</div></div>`;
+      }).join('') : `<div class="sub">Nessuna combinazione trovata. Prova a togliere un ingrediente o aggiungi una ricetta.</div>`;
+    }
+    function openDetail(id) {
+      const r = allRecipes().find(x => x.id === id); if (!r) return;
+      document.getElementById('d-title').textContent = r.name;
+      document.getElementById('d-sub').textContent = r.mode==='strutturato' ? 'Pasto strutturato' : 'Pasto veloce';
+      document.getElementById('d-time').textContent = r.time;
+      document.getElementById('d-temp').textContent = r.temp;
+      document.getElementById('d-tools').innerHTML = r.tools.map(t=>`<span class="pill">${esc(t)}</span>`).join('');
+      document.getElementById('d-ings').innerHTML = r.ingredients.map(i=>`<span class="pill ${selected.has(i)?'pill-have':''}">${esc(i)}${selected.has(i)?' ✓':''}</span>`).join('');
+      document.getElementById('d-steps').innerHTML = r.steps.map(s=>`<li>${esc(s)}</li>`).join('');
+      document.getElementById('detail-backdrop').classList.add('open');
+    }
+    function openAddRecipe() {
+      if (currentMode) document.getElementById('r-mode').value = currentMode;
+      document.getElementById('add-backdrop').classList.add('open');
+    }
+    function saveCustomRecipe() {
+      const name = document.getElementById('r-name').value.trim(); if (!name) return alert('Inserisci il nome del piatto.');
+      const mode = document.getElementById('r-mode').value;
+      customRecipes.unshift({
+        id:'c-'+Date.now(), name, mode,
+        time: document.getElementById('r-time').value.trim() || '20 min',
+        temp: document.getElementById('r-temp').value.trim() || 'Fiamma media',
+        tools: document.getElementById('r-tools').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,12) || ['Padella'],
+        ingredients: document.getElementById('r-ings').value.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean),
+        steps: document.getElementById('r-steps').value.split('\n').map(x=>x.trim()).filter(Boolean) || ['Prepara e cuoci.']
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(customRecipes));
+      closeSheet('add-backdrop');
+      currentMode===mode ? renderRecipes() : openMode(mode);
+    }
+    function closeSheet(id) { document.getElementById(id).classList.remove('open'); }
+    function closeOnBackdrop(e, id) { if (e.target.id === id) closeSheet(id); }
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  </script>
+</body>
+</html>
